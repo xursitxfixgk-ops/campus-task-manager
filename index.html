@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Task Manager - 대학생 과제 관리</title>
+    <!-- Google Fonts & Font Awesome-like modern Icons via SVG -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="logo-area">
+                <span class="logo-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                </span>
+                <h1>Campus Task Manager</h1>
+            </div>
+            
+            <!-- Dashboard Stats -->
+            <div class="stats-dashboard">
+                <div class="stat-card">
+                    <span class="stat-label">전체 과제</span>
+                    <span class="stat-value" id="stat-total">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">진행 중</span>
+                    <span class="stat-value text-accent" id="stat-pending">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">완료율</span>
+                    <div class="progress-ring-container">
+                        <span class="stat-value text-success" id="stat-percent">0%</span>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="stat-progress-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Layout -->
+        <main class="app-main-grid">
+            
+            <!-- Left Column: Input Form & Calendar -->
+            <section class="left-column">
+                <!-- Add Task Card -->
+                <div class="card add-task-card">
+                    <h2>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                        새로운 과제 등록
+                    </h2>
+                    <form id="task-form" novalidate>
+                        <div class="form-group">
+                            <label for="subject-input">과목명</label>
+                            <input type="text" id="subject-input" placeholder="예: 컴퓨터네트워크, 미적분학" required maxlength="20">
+                            <span class="error-msg" id="subject-error">과목명을 입력해주세요.</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="title-input">과제명</label>
+                            <input type="text" id="title-input" placeholder="예: 3장 연습문제 풀이 제출" required maxlength="50">
+                            <span class="error-msg" id="title-error">과제명을 입력해주세요.</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="date-input">마감일</label>
+                            <input type="date" id="date-input" required>
+                            <span class="error-msg" id="date-error">올바른 마감일을 선택해주세요.</span>
+                        </div>
+                        
+                        <button type="submit" class="btn-submit">
+                            <span>과제 추가하기</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Custom Calendar Card -->
+                <div class="card calendar-card">
+                    <div class="calendar-header">
+                        <button id="prev-month" class="btn-icon" aria-label="이전 달">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                        </button>
+                        <h2 id="calendar-title">2026년 06월</h2>
+                        <button id="next-month" class="btn-icon" aria-label="다음 달">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                        </button>
+                    </div>
+                    <div class="calendar-weekdays">
+                        <div>일</div>
+                        <div>월</div>
+                        <div>화</div>
+                        <div>수</div>
+                        <div>목</div>
+                        <div>금</div>
+                        <div>토</div>
+                    </div>
+                    <div class="calendar-days" id="calendar-days-grid">
+                        <!-- Days will be generated by JavaScript -->
+                    </div>
+                    <div class="calendar-info">
+                        <span class="info-dot"></span>
+                        <span class="info-text">해당 날짜에 마감되는 과제가 있습니다. (클릭 시 필터링)</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Task List -->
+            <section class="right-column">
+                <div class="card task-list-card">
+                    <div class="task-list-header">
+                        <div class="title-with-count">
+                            <h2>과제 목록</h2>
+                            <span class="task-badge" id="task-list-count">0</span>
+                        </div>
+                        <!-- Filtering & Sorting Controls -->
+                        <div class="list-controls">
+                            <div class="filter-tabs">
+                                <button class="filter-tab active" data-filter="all">전체</button>
+                                <button class="filter-tab" data-filter="pending">진행 중</button>
+                                <button class="filter-tab" data-filter="completed">완료</button>
+                            </div>
+                            <div class="select-wrapper">
+                                <select id="sort-select" aria-label="과제 정렬">
+                                    <option value="dueDate-asc">마감일 임박순</option>
+                                    <option value="dueDate-desc">마감일 먼순</option>
+                                    <option value="subject-asc">과목명 가나다순</option>
+                                    <option value="title-asc">과제명 가나다순</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Search Bar -->
+                    <div class="search-bar-container">
+                        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="search-input" placeholder="과목명 또는 과제명 검색...">
+                        <button id="clear-search" class="clear-btn" style="display: none;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Calendar Filter Alert -->
+                    <div id="calendar-filter-indicator" class="filter-indicator-bar" style="display: none;">
+                        <span id="filter-indicator-text">2026년 06월 21일 마감 과제만 보는 중</span>
+                        <button id="reset-calendar-filter" class="btn-text">필터 해제</button>
+                    </div>
+
+                    <!-- Tasks Container -->
+                    <div class="tasks-container" id="tasks-list">
+                        <!-- Task items will be dynamically rendered here -->
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                            </div>
+                            <p>등록된 과제가 없습니다.</p>
+                            <p class="sub-text">새로운 과제를 등록하여 학기를 완벽히 관리해보세요!</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 Campus Task Manager. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
